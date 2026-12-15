@@ -1,0 +1,48 @@
+// ATOSWorldTime for Minecraft 1.20.1 (RealTrainMod:Reborn servers), Architectury layout:
+//   common/  Minecraft code shared by both loaders, plus the loader-independent ../common sources
+//   fabric/  Fabric entrypoint and jar
+//   forge/   Forge entrypoint and jar (also loads on NeoForge 1.20.1)
+plugins {
+    id 'architectury-plugin'
+    id 'dev.architectury.loom' apply false
+    id 'com.github.johnrengelman.shadow' apply false
+}
+
+architectury {
+    minecraft = rootProject.minecraft_version
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'architectury-plugin'
+    apply plugin: 'dev.architectury.loom'
+
+    version = rootProject.mod_version
+    group = rootProject.maven_group
+
+    base {
+        archivesName = "${rootProject.archives_name}-${project.name}"
+    }
+
+    repositories {
+        maven { url 'https://maven.architectury.dev/' }
+    }
+
+    loom {
+        silentMojangMappingsLicense()
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+        mappings loom.officialMojangMappings()
+    }
+
+    java {
+        toolchain { languageVersion = JavaLanguageVersion.of(17) }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        it.options.encoding = 'UTF-8'
+        it.options.release = 17
+    }
+}

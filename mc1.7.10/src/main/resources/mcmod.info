@@ -1,0 +1,16 @@
+[
+{
+  "modid": "atosworldtime",
+  "name": "ATOSWorldTime",
+  "description": "Makes the Overworld day/night cycle follow real time (an NTP server or the server clock) in a configurable time zone.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "https://atos.toukou.com.tw/",
+  "updateUrl": "",
+  "authorList": ["Toukou Railway"],
+  "credits": "Built for the ATOS server integration environment",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]

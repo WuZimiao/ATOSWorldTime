@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All rights reserved"
+
+[[mods]]
+modId = "atosworldtime"
+version = "${version}"
+displayName = "ATOSWorldTime"
+authors = "Toukou Railway"
+# Server side only: clients without this mod can join.
+displayTest = "IGNORE_ALL_VERSION"
+description = '''
+Makes the Overworld day/night cycle follow real time (an NTP server or the server clock) in a configurable time zone. Server side only.
+'''
+
+[[dependencies.atosworldtime]]
+modId = "forge"
+mandatory = true
+versionRange = "[47.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.atosworldtime]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.atosworldtime]]
+modId = "architectury"
+mandatory = true
+versionRange = "[9.2.14,)"
+ordering = "AFTER"
+side = "BOTH"

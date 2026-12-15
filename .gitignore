@@ -1,0 +1,41 @@
+# Gradle / ForgeGradle output
+.gradle/
+build/
+out/
+
+# IDE metadata
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Forge development and test servers
+eclipse/
+run/
+production-smoke/
+quarantine/
+
+# Server-generated data
+/logs/
+/config/
+crash-reports/
+/world/
+/world_*/
+*.log
+
+# Local dependency drops and packaged artifacts
+libs/
+*.jar
+*.zip
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Unrelated files shipped with the legacy ForgeGradle starter workspace
+README.txt
+forge-1.7.10-10.13.4.1614-1.7.10-changelog.txt
+
