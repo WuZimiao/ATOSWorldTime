@@ -5,7 +5,7 @@
   "name": "ATOSWorldTime",
   "description": "Makes the Overworld day/night cycle follow real time (an NTP server or the server clock) in a configurable time zone. Server side only.",
   "authors": ["Toukou Railway"],
-  "license": "All-Rights-Reserved",
+  "license": "GPL-3.0-only",
   "environment": "*",
   "entrypoints": {
     "main": ["tw.toukou.atosworldtime.fabric.ATOSWorldTimeFabric"]

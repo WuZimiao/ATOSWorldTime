@@ -1,6 +1,6 @@
 # ATOSWorldTime 功能與使用說明書
 
-版本：0.5.0  
+版本：0.5.1  
 環境：
 - Minecraft 1.7.10：Forge 10.13.4.1614
 - Minecraft 1.20.1：Forge 47.1 以上／NeoForge 1.20.1（使用 Forge 版），或 Fabric；都需要 Architectury API 9.2.14 以上，Fabric 版另需 Fabric API
@@ -13,9 +13,9 @@
 
 1. 關閉伺服器並備份世界。
 2. 將對應版本的 JAR 放入伺服器的 `mods` 資料夾：
-   - 1.7.10：`ATOSWorldTime-1.7.10-0.5.0.jar`
-   - 1.20.1 Forge／NeoForge：`ATOSWorldTime-1.20.1-forge-0.5.0.jar`
-   - 1.20.1 Fabric：`ATOSWorldTime-1.20.1-fabric-0.5.0.jar`
+   - 1.7.10：`ATOSWorldTime-1.7.10-0.5.1.jar`
+   - 1.20.1 Forge／NeoForge：`ATOSWorldTime-1.20.1-forge-0.5.1.jar`
+   - 1.20.1 Fabric：`ATOSWorldTime-1.20.1-fabric-0.5.1.jar`
 3. 移除所有舊版 ATOSWorldTime JAR 後啟動伺服器。
 4. 以 OP 或主控台執行 `/ATOSWorldTime status`，確認時間來源與時區。
 5. 需要時先設定時區，例如 `/ATOSWorldTime timezone Asia/Taipei`。

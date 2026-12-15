@@ -29,7 +29,7 @@ import tw.toukou.atosworldtime.core.WorldTimeService;
 /** Loader-independent setup for Minecraft 1.20.1, called by the Fabric and Forge entrypoints. */
 public final class ATOSWorldTimeCommon {
     public static final String MOD_ID = "atosworldtime";
-    public static final String VERSION = "0.5.0";
+    public static final String VERSION = "0.5.1";
 
     private static WorldTimeService service;
     private static CommandLogic commands;

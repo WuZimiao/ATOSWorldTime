@@ -7,9 +7,9 @@
 
 | 伺服器 | 放進 `mods` 的檔案 | 另外需要 |
 |---|---|---|
-| 1.7.10 Forge | `ATOSWorldTime-1.7.10-0.5.0.jar` | 無 |
-| 1.20.1 Forge／NeoForge | `ATOSWorldTime-1.20.1-forge-0.5.0.jar` | Architectury API |
-| 1.20.1 Fabric | `ATOSWorldTime-1.20.1-fabric-0.5.0.jar` | Architectury API、Fabric API |
+| 1.7.10 Forge | `ATOSWorldTime-1.7.10-0.5.1.jar` | 無 |
+| 1.20.1 Forge／NeoForge | `ATOSWorldTime-1.20.1-forge-0.5.1.jar` | Architectury API |
+| 1.20.1 Fabric | `ATOSWorldTime-1.20.1-fabric-0.5.1.jar` | Architectury API、Fabric API |
 
 先備份世界、移除舊版 ATOSWorldTime，再啟動伺服器。
 

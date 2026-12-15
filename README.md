@@ -3,7 +3,7 @@
 ATOSWorldTime 是伺服器端模組，讓 Minecraft 主世界的日夜跟隨現實時間：一個現實日對應一個 Minecraft 日。
 時間來源可選 NTP 伺服器（預設 Apple 的 `time.apple.com`）、伺服器本機時鐘或 ATOS 時鐘 API，並可設定時區。
 
-- 版本：`0.5.0`
+- 版本：`0.5.1`
 - 支援：1.7.10 Forge、1.20.1 Forge／NeoForge／Fabric（1.20.1 需 Architectury API）
 - 只需裝在伺服器
 
@@ -42,9 +42,9 @@ ATOSWorldTime 是伺服器端模組，讓 Minecraft 主世界的日夜跟隨現�
 
 1. 備份世界並關閉伺服器。
 2. 從 GitHub Releases 下載對應版本的 JAR：
-   - 1.7.10：`ATOSWorldTime-1.7.10-0.5.0.jar`
-   - 1.20.1 Forge／NeoForge：`ATOSWorldTime-1.20.1-forge-0.5.0.jar`
-   - 1.20.1 Fabric：`ATOSWorldTime-1.20.1-fabric-0.5.0.jar`
+   - 1.7.10：`ATOSWorldTime-1.7.10-0.5.1.jar`
+   - 1.20.1 Forge／NeoForge：`ATOSWorldTime-1.20.1-forge-0.5.1.jar`
+   - 1.20.1 Fabric：`ATOSWorldTime-1.20.1-fabric-0.5.1.jar`
 3. 將 JAR 放入伺服器的 `mods` 資料夾，並移除舊版。
 4. 啟動後執行 `/ATOSWorldTime status`，確認時區與時間來源，再以 `/ATOSWorldTime follow on` 開啟。
 
@@ -86,6 +86,7 @@ Sequencer 與 Solar Panel 使用 `worldTime`，因此會跟隨 24 小時日夜�
 
 ## 版本紀錄
 
+- **0.5.1**：改用 GPL-3.0 授權（JAR 內的授權資訊一併更新），功能不變。
 - **0.5.0**
   - ATOS 時鐘 API 列為正式的時間來源（`source atos`），新增 `api <網址>` 指令與 `apiUrl` 設定說明。
   - 模組不再內建 API 網址；要用的伺服器自行填入。0.3.0 升級的設定檔已有網址，會照常使用。
@@ -100,4 +101,4 @@ Sequencer 與 Solar Panel 使用 `worldTime`，因此會跟隨 24 小時日夜�
 
 ## 授權
 
-本倉庫目前未附帶開源授權。除非權利人另行授權，否則保留所有權利。
+本專案以 [GNU GPL 3.0](LICENSE) 授權。
