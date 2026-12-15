@@ -27,18 +27,30 @@
 
 ## 指令
 
+**開關與狀態**
+
 | 指令 | 功能 |
 |---|---|
 | `/ATOSWorldTime status` | 顯示跟隨狀態、時間來源、時區、校時間隔、最近一次讀數與誤差。 |
 | `/ATOSWorldTime follow on` | 保存原本遊戲規則、開啟跟隨並立即同步；被 `/time` 暫停時也用它恢復。 |
 | `/ATOSWorldTime follow off` | 關閉跟隨並恢復原本的 `doDaylightCycle`。 |
 | `/ATOSWorldTime sync` | 立即重新讀取時間來源。 |
-| `/ATOSWorldTime interval <秒數>` | 設定校時間隔，範圍 5～3600 秒。 |
-| `/ATOSWorldTime source <ntp\|system\|atos>` | 切換時間來源：NTP 伺服器、伺服器本機時鐘或 ATOS 時鐘 API。 |
-| `/ATOSWorldTime ntp <伺服器>` | 設定 NTP 伺服器，例如 `time.apple.com`、`time.google.com`、`pool.ntp.org`、`time.stdtime.gov.tw`。 |
-| `/ATOSWorldTime timezone <時區>` | 設定時區，例如 `Asia/Taipei`、`Asia/Tokyo`、`UTC+8`；`default` 表示使用伺服器電腦的時區。 |
-| `/ATOSWorldTime api <網址>` | 設定 ATOS 時鐘 API 的網址（`http://` 或 `https://` 開頭）。 |
 | `/ATOSWorldTime reload` | 重新讀取設定檔。 |
+
+**時間來源**：`source` 決定「用哪一個」來源；`ntp`、`api` 只設定該來源要連到哪裡，**不會切換來源**。
+
+| 指令 | 功能 |
+|---|---|
+| `/ATOSWorldTime source <ntp\|system\|atos>` | 切換要用的時間來源：NTP 伺服器、伺服器本機時鐘或 ATOS 時鐘 API。 |
+| `/ATOSWorldTime ntp <伺服器>` | 設定 `ntp` 來源連哪台 NTP 伺服器，例如 `time.apple.com`、`time.google.com`、`pool.ntp.org`、`time.stdtime.gov.tw`。 |
+| `/ATOSWorldTime api <網址>` | 設定 `atos` 來源的 API 網址（`http://` 或 `https://` 開頭）。 |
+
+**其他設定**
+
+| 指令 | 功能 |
+|---|---|
+| `/ATOSWorldTime timezone <時區>` | 設定時區，例如 `Asia/Taipei`、`Asia/Tokyo`、`UTC+8`；`default` 表示使用伺服器電腦的時區。`atos` 來源不使用時區。 |
+| `/ATOSWorldTime interval <秒數>` | 設定校時間隔，範圍 5～3600 秒。 |
 
 指令不分大小寫，也可使用 `/atosworldtime`；按 Tab 可補完子指令、常用 NTP 伺服器與時區名稱。
 用指令修改的設定會立即生效，並寫回設定檔。

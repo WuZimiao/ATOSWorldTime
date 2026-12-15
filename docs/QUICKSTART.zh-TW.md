@@ -17,6 +17,9 @@
 
 以下指令都要 OP（權限等級 2），在遊戲聊天室或主控台輸入皆可。
 
+- `source` 是**切換**用哪個來源（`ntp`／`system`／`atos`）。
+- `ntp`、`api` 是**設定**那個來源連到哪裡，設定完不會自動切換。
+
 **A. 用網路標準時間（預設，最常用）**
 
     /ATOSWorldTime timezone Asia/Taipei
@@ -32,11 +35,13 @@
 
 **C. 跟 ATOS 系統的時鐘同步**
 
-網址請向 ATOS 管理者索取。
+網址請向 ATOS 管理者索取。先填網址、再切換來源（沒填網址時無法切換）：
 
     /ATOSWorldTime api <網址>
     /ATOSWorldTime source atos
     /ATOSWorldTime follow on
+
+時間以 ATOS 系統為準，不用設時區。
 
 ## 3. 確認
 
