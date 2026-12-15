@@ -31,8 +31,8 @@ import tw.toukou.atosworldtime.platform.LegacyPlatform;
 )
 public final class ATOSWorldTimeMod {
     public static final String MOD_ID = "atosworldtime";
-    public static final String NAME = "ATOSWorldTime";
-    public static final String VERSION = "0.5.1";
+    public static final String NAME = "Follow The Clock";
+    public static final String VERSION = "0.6.0";
 
     private ModConfig config;
     private WorldTimeService service;

@@ -1,8 +1,8 @@
 [
 {
   "modid": "atosworldtime",
-  "name": "ATOSWorldTime",
-  "description": "Makes the Overworld day/night cycle follow real time (an NTP server or the server clock) in a configurable time zone.",
+  "name": "Follow The Clock",
+  "description": "Makes the Overworld day/night cycle follow the real clock (an NTP server, the server clock or a clock API such as ATOS) in a configurable time zone.",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "https://atos.toukou.com.tw/",

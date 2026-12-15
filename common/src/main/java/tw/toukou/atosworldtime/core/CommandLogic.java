@@ -7,16 +7,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** {@code /ATOSWorldTime} subcommands, shared by every Minecraft version. */
+/** {@code /followtheclock} (alias {@code /ftc}) subcommands, shared by every Minecraft version. */
 public final class CommandLogic {
-    public static final String NAME = "ATOSWorldTime";
-    public static final String ALIAS = "atosworldtime";
+    public static final String NAME = "followtheclock";
+    public static final String SHORT_NAME = "ftc";
+    /** Pre-0.6 command names, still accepted so existing scripts keep working; not documented. */
+    public static final List<String> LEGACY_NAMES = Collections.unmodifiableList(Arrays.asList("ATOSWorldTime", "atosworldtime"));
     public static final int PERMISSION_LEVEL = 2;
-    public static final String USAGE = "/ATOSWorldTime <status | follow on|off | sync | interval <5..3600>"
-            + " | source <ntp|system|atos> | ntp <server> | timezone <zone|default> | api <url> | reload>";
+    public static final String USAGE = "/ftc <status | on | off | sync | source <ntp [server] | system | api [url]>"
+            + " | timezone <zone|default> | interval <5..3600> | reload>";
 
     private static final List<String> SUBCOMMANDS = Arrays.asList(
-            "status", "follow", "sync", "interval", "source", "ntp", "timezone", "api", "reload");
+            "status", "on", "off", "sync", "source", "timezone", "interval", "reload");
     private static final List<String> COMMON_ZONES = Arrays.asList(
             "default", "Asia/Taipei", "Asia/Tokyo", "Asia/Shanghai", "Asia/Hong_Kong", "UTC");
     private static final List<String> COMMON_NTP = Arrays.asList(
@@ -34,13 +36,20 @@ public final class CommandLogic {
         this.service = service;
     }
 
+    /** Every name the command is registered under: the two documented ones first, then the legacy ones. */
+    public static List<String> allNames() {
+        List<String> names = new ArrayList<String>();
+        names.add(NAME);
+        names.add(SHORT_NAME);
+        names.addAll(LEGACY_NAMES);
+        return names;
+    }
+
     public String execute(String[] arguments) {
         if (arguments.length == 0 || "status".equalsIgnoreCase(arguments[0])) return service.getStatus();
         String sub = arguments[0].toLowerCase(Locale.ROOT);
-        if ("follow".equals(sub) && arguments.length == 2) {
-            if ("on".equalsIgnoreCase(arguments[1])) return service.enableFollowing();
-            if ("off".equalsIgnoreCase(arguments[1])) return service.disableFollowing();
-        }
+        if ("on".equals(sub) && arguments.length == 1) return service.enableFollowing();
+        if ("off".equals(sub) && arguments.length == 1) return service.disableFollowing();
         if ("sync".equals(sub) && arguments.length == 1) return service.forceSync();
         if ("reload".equals(sub) && arguments.length == 1) return service.reload();
         if ("interval".equals(sub) && arguments.length == 2) {
@@ -55,14 +64,19 @@ public final class CommandLogic {
             }
             return service.setIntervalSeconds(seconds);
         }
-        if ("source".equals(sub) && arguments.length == 2) {
-            String reply = service.setSource(arguments[1]);
-            if (reply == null) throw new UsageException("Source must be ntp, system or atos.");
-            return reply;
-        }
-        if ("ntp".equals(sub) && arguments.length == 2) {
-            String reply = service.setNtpServer(arguments[1]);
-            if (reply == null) throw new UsageException("Invalid NTP server name: " + arguments[1]);
+        if ("source".equals(sub) && (arguments.length == 2 || arguments.length == 3)) {
+            String type = Settings.normalizeSource(arguments[1]);
+            if (type == null) throw new UsageException("Source must be ntp, system or api.");
+            String location = arguments.length == 3 ? arguments[2] : null;
+            if (Settings.SOURCE_SYSTEM.equals(type) && location != null) {
+                throw new UsageException("The system source takes no server or URL.");
+            }
+            String reply = service.setSource(type, location);
+            if (reply == null) {
+                throw new UsageException(Settings.SOURCE_NTP.equals(type)
+                        ? "Invalid NTP server name: " + location
+                        : "The API URL must start with http:// or https://.");
+            }
             return reply;
         }
         if ("timezone".equals(sub) && arguments.length == 2) {
@@ -73,25 +87,29 @@ public final class CommandLogic {
             }
             return reply;
         }
-        if ("api".equals(sub) && arguments.length == 2) {
-            String reply = service.setApiUrl(arguments[1]);
-            if (reply == null) throw new UsageException("The ATOS API URL must start with http:// or https://.");
-            return reply;
-        }
+        // Pre-0.6 forms, kept working but no longer documented or completed.
+        if ("follow".equals(sub) && arguments.length == 2) return execute(new String[] {arguments[1]});
+        if ("ntp".equals(sub) && arguments.length == 2) return execute(new String[] {"source", "ntp", arguments[1]});
+        if ("api".equals(sub) && arguments.length == 2) return execute(new String[] {"source", "api", arguments[1]});
         throw new UsageException(USAGE);
     }
 
     public List<String> complete(String[] arguments) {
         if (arguments.length <= 1) return matching(arguments.length == 0 ? "" : arguments[0], SUBCOMMANDS);
-        if (arguments.length != 2) return Collections.emptyList();
         String sub = arguments[0].toLowerCase(Locale.ROOT);
-        String last = arguments[1];
-        if ("follow".equals(sub)) return matching(last, Arrays.asList("on", "off"));
+        String last = arguments[arguments.length - 1];
         if ("source".equals(sub)) {
-            return matching(last, Arrays.asList(Settings.SOURCE_NTP, Settings.SOURCE_SYSTEM, Settings.SOURCE_HTTP));
+            if (arguments.length == 2) {
+                return matching(last, Arrays.asList(Settings.SOURCE_NTP, Settings.SOURCE_SYSTEM, Settings.SOURCE_API));
+            }
+            if (arguments.length == 3) {
+                String type = Settings.normalizeSource(arguments[1]);
+                if (Settings.SOURCE_NTP.equals(type)) return matching(last, COMMON_NTP);
+                if (Settings.SOURCE_API.equals(type)) return matching(last, Arrays.asList("https://"));
+            }
+            return Collections.emptyList();
         }
-        if ("api".equals(sub)) return matching(last, Arrays.asList("https://"));
-        if ("ntp".equals(sub)) return matching(last, COMMON_NTP);
+        if (arguments.length != 2) return Collections.emptyList();
         if ("interval".equals(sub)) return matching(last, Arrays.asList("30", "60", "300"));
         if ("timezone".equals(sub)) {
             if (last.isEmpty()) return COMMON_ZONES;

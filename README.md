@@ -1,9 +1,9 @@
-# ATOSWorldTime
+# Follow The Clock
 
-ATOSWorldTime 是伺服器端模組，讓 Minecraft 主世界的日夜跟隨現實時間：一個現實日對應一個 Minecraft 日。
-時間來源可選 NTP 伺服器（預設 Apple 的 `time.apple.com`）、伺服器本機時鐘或 ATOS 時鐘 API，並可設定時區。
+Follow The Clock（原名 ATOSWorldTime）是伺服器端模組，讓 Minecraft 主世界的日夜跟隨現實時間：一個現實日對應一個 Minecraft 日。
+時間來源可選 NTP 伺服器（預設 Apple 的 `time.apple.com`）、伺服器本機時鐘或時鐘 API（支援 ATOS 時鐘 API），並可設定時區。
 
-- 版本：`0.5.1`
+- 版本：`0.6.0`
 - 支援：1.7.10 Forge、1.20.1 Forge／NeoForge／Fabric（1.20.1 需 Architectury API）
 - 只需裝在伺服器
 
@@ -12,10 +12,10 @@ ATOSWorldTime 是伺服器端模組，讓 Minecraft 主世界的日夜跟隨現�
 ## 功能摘要
 
 - 將現實的 24 小時一日映射至 Minecraft 的 24000 個世界時間刻度（現實 06:00 = Minecraft 0）。
-- 時間來源：NTP 伺服器、伺服器本機時鐘或 ATOS 時鐘 API（網址需自行填入）；時區可設定，例如 `Asia/Taipei`、`Asia/Tokyo`、`UTC+8`。
-- 設定可直接改設定檔再 `/ATOSWorldTime reload`，或在聊天室用指令改（會寫回設定檔）。
+- 時間來源：NTP 伺服器、伺服器本機時鐘或時鐘 API（網址需自行填入，格式見[說明書](docs/USAGE.zh-TW.md#時鐘-api-格式)，ATOS 時鐘 API 可直接使用）；時區可設定，例如 `Asia/Taipei`、`Asia/Tokyo`、`UTC+8`。
+- 設定可直接改設定檔再 `/ftc reload`，或在聊天室用指令改（會寫回設定檔）。
 - 管理員用原版 `/time set …`、`/time add …` 調整時間時，自動暫停跟隨並停在指定的時間；
-  之後以 `/ATOSWorldTime follow on` 恢復。
+  之後以 `/ftc on` 恢復。
 - 小誤差忽略、中等誤差平滑修正、大誤差直接校正；世界時間只往前走，不倒退。
 - 開啟跟隨時保存並停用 `doDaylightCycle`，關閉時恢復原狀。
 - 網路查詢在低優先權背景執行緒執行，不阻塞伺服器 tick；NTP 預設每 15 分鐘才查一次，
@@ -25,28 +25,29 @@ ATOSWorldTime 是伺服器端模組，讓 Minecraft 主世界的日夜跟隨現�
 
 ## 指令
 
-    /ATOSWorldTime status
-    /ATOSWorldTime follow on
-    /ATOSWorldTime follow off
-    /ATOSWorldTime sync
-    /ATOSWorldTime interval <5..3600>
-    /ATOSWorldTime source <ntp|system|atos>
-    /ATOSWorldTime ntp <伺服器>
-    /ATOSWorldTime timezone <時區|default>
-    /ATOSWorldTime api <網址>
-    /ATOSWorldTime reload
+    /ftc status
+    /ftc on
+    /ftc off
+    /ftc sync
+    /ftc source ntp [伺服器]
+    /ftc source system
+    /ftc source api [網址]
+    /ftc timezone <時區|default>
+    /ftc interval <5..3600>
+    /ftc reload
 
-所有指令需要權限等級 2，也接受小寫別名 `/atosworldtime`。
+`/ftc` 是 `/followtheclock` 的簡寫，兩者相同。所有指令需要權限等級 2。
+`source` 後面可以直接接伺服器或網址，切換來源時一併設定；省略時沿用上次存的。
 
 ## 安裝
 
 1. 備份世界並關閉伺服器。
 2. 從 GitHub Releases 下載對應版本的 JAR：
-   - 1.7.10：`ATOSWorldTime-1.7.10-0.5.1.jar`
-   - 1.20.1 Forge／NeoForge：`ATOSWorldTime-1.20.1-forge-0.5.1.jar`
-   - 1.20.1 Fabric：`ATOSWorldTime-1.20.1-fabric-0.5.1.jar`
-3. 將 JAR 放入伺服器的 `mods` 資料夾，並移除舊版。
-4. 啟動後執行 `/ATOSWorldTime status`，確認時區與時間來源，再以 `/ATOSWorldTime follow on` 開啟。
+   - 1.7.10：`FollowTheClock-1.7.10-0.6.0.jar`
+   - 1.20.1 Forge／NeoForge：`FollowTheClock-1.20.1-forge-0.6.0.jar`
+   - 1.20.1 Fabric：`FollowTheClock-1.20.1-fabric-0.6.0.jar`
+3. 將 JAR 放入伺服器的 `mods` 資料夾，並移除舊版（包含舊名 `ATOSWorldTime-*.jar`）。
+4. 啟動後執行 `/ftc status`，確認時區與時間來源，再以 `/ftc on` 開啟。
 
 ## 專案結構與建置
 
@@ -86,6 +87,12 @@ Sequencer 與 Solar Panel 使用 `worldTime`，因此會跟隨 24 小時日夜�
 
 ## 版本紀錄
 
+- **0.6.0**
+  - 改名為 Follow The Clock，指令改為 `/followtheclock`，簡寫 `/ftc`。
+  - 跟隨開關改為 `/ftc on`、`/ftc off`。
+  - `ntp`、`api` 指令併入 `source`：`/ftc source ntp [伺服器]`、`/ftc source api [網址]`。
+  - 時間來源 `atos` 改名為 `api`，並公開 API 的 JSON 格式；只有 `seconds_since_midnight` 為必填，ATOS 時鐘 API 照常可用。
+  - 相容舊版：設定檔、存檔、記錄檔名稱不變，設定檔裡的 `source=atos` 會視為 `api`，舊指令 `/ATOSWorldTime` 仍可使用。
 - **0.5.1**：改用 GPL-3.0 授權（JAR 內的授權資訊一併更新），功能不變。
 - **0.5.0**
   - ATOS 時鐘 API 列為正式的時間來源（`source atos`），新增 `api <網址>` 指令與 `apiUrl` 設定說明。

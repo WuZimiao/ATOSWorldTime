@@ -29,7 +29,7 @@ import tw.toukou.atosworldtime.core.WorldTimeService;
 /** Loader-independent setup for Minecraft 1.20.1, called by the Fabric and Forge entrypoints. */
 public final class ATOSWorldTimeCommon {
     public static final String MOD_ID = "atosworldtime";
-    public static final String VERSION = "0.5.1";
+    public static final String VERSION = "0.6.0";
 
     private static WorldTimeService service;
     private static CommandLogic commands;
@@ -38,7 +38,7 @@ public final class ATOSWorldTimeCommon {
     private ATOSWorldTimeCommon() { }
 
     public static void init() {
-        Logger logger = LogManager.getLogger("ATOSWorldTime");
+        Logger logger = LogManager.getLogger("FollowTheClock");
         Path gameDir = dev.architectury.platform.Platform.getGameFolder();
         Settings settings = new Settings();
         config = new ModernConfig(dev.architectury.platform.Platform.getConfigFolder().resolve("atosworldtime.properties"),
@@ -70,8 +70,7 @@ public final class ATOSWorldTimeCommon {
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(root(CommandLogic.NAME));
-        dispatcher.register(root(CommandLogic.ALIAS));
+        for (String name : CommandLogic.allNames()) dispatcher.register(root(name));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> root(String name) {

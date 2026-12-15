@@ -48,19 +48,19 @@ public final class ModernConfig {
 
     public synchronized void save() {
         StringBuilder text = new StringBuilder();
-        text.append("# ATOSWorldTime settings. Edit this file and run /ATOSWorldTime reload, or restart the server.\n\n");
-        text.append("# Time source: ntp (an NTP server), system (this server's own clock) or atos (the ATOS clock API, needs apiUrl).\n");
-        text.append("# In game: /ATOSWorldTime source <ntp|system|atos>\n");
+        text.append("# Follow The Clock settings. Edit this file and run /ftc reload, or restart the server.\n\n");
+        text.append("# Time source: ntp (an NTP server), system (this server's own clock) or api (a clock API URL, e.g. the ATOS clock API; needs apiUrl).\n");
+        text.append("# In game: /ftc source <ntp|system|api>\n");
         line(text, "source", settings.getSource());
         text.append("\n# NTP server used when source=ntp, e.g. time.apple.com, time.google.com, pool.ntp.org.\n");
-        text.append("# In game: /ATOSWorldTime ntp <server>\n");
+        text.append("# In game: /ftc source ntp <server>\n");
         line(text, "ntpServer", settings.getNtpServer());
         text.append("\n# Time zone of the world clock, e.g. Asia/Taipei, Asia/Tokyo, UTC+8. Empty = this server's zone.\n");
-        text.append("# In game: /ATOSWorldTime timezone <zone|default>\n");
+        text.append("# In game: /ftc timezone <zone|default>\n");
         line(text, "timeZone", settings.getTimeZone());
-        text.append("\n# ATOS clock API URL used when source=atos (no default; ask the ATOS operator). In game: /ATOSWorldTime api <url>\n");
+        text.append("\n# Clock API URL used when source=api (see the docs for the JSON format; no default). In game: /ftc source api <url>\n");
         line(text, "apiUrl", settings.getHttpUrl());
-        text.append("\n# Seconds between clock checks (5..3600). In game: /ATOSWorldTime interval <seconds>\n");
+        text.append("\n# Seconds between clock checks (5..3600). In game: /ftc interval <seconds>\n");
         line(text, "syncIntervalSeconds", settings.getIntervalSeconds());
         text.append("\n# Seconds between NTP queries (64..86400). Between queries the measured offset is applied to the server clock.\n");
         line(text, "ntpRefreshSeconds", settings.getNtpRefreshSeconds());

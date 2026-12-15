@@ -52,7 +52,7 @@ public final class WorldTimeService {
         this.logger = logger;
         this.dedicatedLog = dedicatedLog;
         this.modVersion = modVersion;
-        this.userAgent = "ATOSWorldTime/" + modVersion + " Minecraft/" + minecraftVersion;
+        this.userAgent = "FollowTheClock/" + modVersion + " Minecraft/" + minecraftVersion;
         this.dynmap = new DynmapControl(logger, dedicatedLog, dynmapModId);
     }
 
@@ -66,7 +66,7 @@ public final class WorldTimeService {
         dedicatedLog.info("Server starting; version=" + modVersion + ", interval=" + settings.getIntervalSeconds()
                 + "s, source=" + source.describe() + ", zone=" + settings.zoneLabel());
         networkExecutor = Executors.newSingleThreadExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "ATOSWorldTime-Net");
+            Thread thread = new Thread(runnable, "FollowTheClock-Net");
             thread.setDaemon(true);
             thread.setPriority(Thread.MIN_PRIORITY);
             return thread;
@@ -135,8 +135,8 @@ public final class WorldTimeService {
     public synchronized String onVanillaTimeCommand(String[] arguments) {
         if (!isReady() || !platform.state().isFollowEnabled()) return null;
         stopFollowing(true);
-        String message = "ATOSWorldTime: following paused by /time " + arguments[0] + " " + arguments[1]
-                + "; use /ATOSWorldTime follow on to resume.";
+        String message = "FollowTheClock: following paused by /time " + arguments[0] + " " + arguments[1]
+                + "; use /ftc on to resume.";
         logger.info(message);
         dedicatedLog.info("Following paused by vanilla /time " + arguments[0] + " " + arguments[1] + ".");
         return message;
@@ -145,9 +145,9 @@ public final class WorldTimeService {
     // ---------------------------------------------------------------- commands
 
     public synchronized String enableFollowing() {
-        if (!isReady()) return "ATOSWorldTime: Overworld is not ready.";
+        if (!isReady()) return "FollowTheClock: Overworld is not ready.";
         FollowState state = platform.state();
-        if (state.isFollowEnabled()) return "ATOSWorldTime: following is already enabled.";
+        if (state.isFollowEnabled()) return "FollowTheClock: following is already enabled.";
 
         boolean original = platform.getDaylightCycle();
         state.enableFollowing(original);
@@ -155,25 +155,25 @@ public final class WorldTimeService {
             state.disableFollowing(false);
             platform.persistState();
             logger.error("Refused to enable following because the recovery state could not be saved.");
-            return "ATOSWorldTime: could not save recovery state; following remains disabled.";
+            return "FollowTheClock: could not save recovery state; following remains disabled.";
         }
         activateController();
         pauseDynmapOrScheduleRetry();
         logger.info("Time following enabled. Saved doDaylightCycle={}.", original);
         dedicatedLog.info("Following enabled; saved doDaylightCycle=" + original + ", source=" + source.describe() + ".");
-        return "ATOSWorldTime: following enabled (" + source.describe() + "); saved doDaylightCycle=" + original + ".";
+        return "FollowTheClock: following enabled (" + source.describe() + "); saved doDaylightCycle=" + original + ".";
     }
 
     public synchronized String disableFollowing() {
-        if (!isReady()) return "ATOSWorldTime: Overworld is not ready.";
+        if (!isReady()) return "FollowTheClock: Overworld is not ready.";
         FollowState state = platform.state();
         if (!state.isFollowEnabled()) {
             if (state.isPausedByTimeCommand()) {
                 state.disableFollowing(false);
                 platform.persistState();
-                return "ATOSWorldTime: following was paused by /time; it is now off.";
+                return "FollowTheClock: following was paused by /time; it is now off.";
             }
-            return "ATOSWorldTime: following is already disabled.";
+            return "FollowTheClock: following is already disabled.";
         }
         return stopFollowing(false);
     }
@@ -191,16 +191,16 @@ public final class WorldTimeService {
         boolean saved = platform.persistState();
         logger.info("Time following {}. Restored doDaylightCycle={}.", pausedByTimeCommand ? "paused" : "disabled", restore);
         dedicatedLog.info("Following " + (pausedByTimeCommand ? "paused" : "disabled") + "; restored doDaylightCycle=" + restore + ".");
-        return "ATOSWorldTime: following disabled; restored doDaylightCycle=" + restore
+        return "FollowTheClock: following disabled; restored doDaylightCycle=" + restore
                 + (saved ? "." : ". WARNING: state save failed; check the server log.");
     }
 
     public synchronized String forceSync() {
-        if (!isReady() || !platform.state().isFollowEnabled()) return "ATOSWorldTime: enable following before syncing.";
+        if (!isReady() || !platform.state().isFollowEnabled()) return "FollowTheClock: enable following before syncing.";
         nextPollNano = 0L;
-        if (requestInFlight.get()) return "ATOSWorldTime: a clock request is already in progress.";
+        if (requestInFlight.get()) return "FollowTheClock: a clock request is already in progress.";
         submitPoll(System.nanoTime());
-        return "ATOSWorldTime: clock sync requested.";
+        return "FollowTheClock: clock sync requested.";
     }
 
     public synchronized String setIntervalSeconds(int seconds) {
@@ -209,39 +209,29 @@ public final class WorldTimeService {
         nextPollNano = 0L;
         logger.info("Clock sync interval changed to {} seconds.", settings.getIntervalSeconds());
         dedicatedLog.info("Sync interval changed to " + settings.getIntervalSeconds() + " seconds.");
-        return "ATOSWorldTime: sync interval set to " + settings.getIntervalSeconds() + " seconds.";
+        return "FollowTheClock: sync interval set to " + settings.getIntervalSeconds() + " seconds.";
     }
 
-    public synchronized String setSource(String value) {
+    /**
+     * Switches the time source. {@code location} is the NTP server or API URL to use with it; null keeps
+     * the saved one. Returns null when the source name or the location is invalid.
+     */
+    public synchronized String setSource(String value, String location) {
         String normalized = Settings.normalizeSource(value);
         if (normalized == null) return null;
-        if (Settings.SOURCE_HTTP.equals(normalized) && !settings.hasHttpUrl()) {
-            return "ATOSWorldTime: set the ATOS API URL first with /ATOSWorldTime api <url>; the source was not changed.";
+        if (location != null) {
+            if (Settings.SOURCE_NTP.equals(normalized) && !Settings.isValidHost(location)) return null;
+            if (Settings.SOURCE_API.equals(normalized) && !Settings.isValidHttpUrl(location)) return null;
         }
+        if (Settings.SOURCE_API.equals(normalized) && location == null && !settings.hasHttpUrl()) {
+            return "FollowTheClock: no API URL is saved yet; use /ftc source api <url>. The source was not changed.";
+        }
+        if (Settings.SOURCE_NTP.equals(normalized) && location != null) settings.setNtpServer(location);
+        if (Settings.SOURCE_API.equals(normalized) && location != null) settings.setHttpUrl(location);
         settings.setSource(normalized);
         saveSettings();
         sourceChanged();
-        return "ATOSWorldTime: time source set to " + source.describe() + ".";
-    }
-
-    public synchronized String setNtpServer(String host) {
-        if (!Settings.isValidHost(host)) return null;
-        settings.setNtpServer(host);
-        saveSettings();
-        sourceChanged();
-        String note = Settings.SOURCE_NTP.equals(settings.getSource())
-                ? "" : " (the current source is " + source.describe() + "; use /ATOSWorldTime source ntp)";
-        return "ATOSWorldTime: NTP server set to " + settings.getNtpServer() + note + ".";
-    }
-
-    public synchronized String setApiUrl(String url) {
-        if (!Settings.isValidHttpUrl(url)) return null;
-        settings.setHttpUrl(url);
-        saveSettings();
-        sourceChanged();
-        String note = Settings.SOURCE_HTTP.equals(settings.getSource())
-                ? "" : " (the current source is " + source.describe() + "; use /ATOSWorldTime source atos)";
-        return "ATOSWorldTime: ATOS API URL set to " + settings.getHttpUrl() + note + ".";
+        return "FollowTheClock: time source set to " + source.describe() + ".";
     }
 
     public synchronized String setTimeZone(String zone) {
@@ -253,9 +243,9 @@ public final class WorldTimeService {
         settings.setTimeZone(zone);
         saveSettings();
         sourceChanged();
-        String note = Settings.SOURCE_HTTP.equals(settings.getSource())
+        String note = Settings.SOURCE_API.equals(settings.getSource())
                 ? " (not used by the current source)" : "";
-        return "ATOSWorldTime: time zone set to " + settings.zoneLabel() + note + ".";
+        return "FollowTheClock: time zone set to " + settings.zoneLabel() + note + ".";
     }
 
     public synchronized String reload() {
@@ -264,21 +254,21 @@ public final class WorldTimeService {
         nextPollNano = 0L;
         dedicatedLog.info("Settings reloaded; source=" + source.describe() + ", zone=" + settings.zoneLabel()
                 + ", interval=" + settings.getIntervalSeconds() + "s.");
-        return "ATOSWorldTime: settings reloaded; source=" + source.describe() + ", zone=" + settings.zoneLabel()
+        return "FollowTheClock: settings reloaded; source=" + source.describe() + ", zone=" + settings.zoneLabel()
                 + ", interval=" + settings.getIntervalSeconds() + "s.";
     }
 
     public synchronized String getStatus() {
-        if (!isReady()) return "ATOSWorldTime: Overworld is not ready.";
+        if (!isReady()) return "FollowTheClock: Overworld is not ready.";
         FollowState state = platform.state();
-        StringBuilder text = new StringBuilder("ATOSWorldTime ").append(modVersion).append(": follow=");
+        StringBuilder text = new StringBuilder("FollowTheClock ").append(modVersion).append(": follow=");
         if (state.isFollowEnabled()) {
             text.append("ON");
         } else {
-            text.append(state.isPausedByTimeCommand() ? "PAUSED (by /time)" : "OFF");
+            text.append(state.isPausedByTimeCommand() ? "PAUSED (by /time; /ftc on resumes)" : "OFF");
         }
         text.append(", source=").append(source.describe());
-        if (Settings.SOURCE_HTTP.equals(settings.getSource())) {
+        if (Settings.SOURCE_API.equals(settings.getSource())) {
             text.append(", api=").append(settings.hasHttpUrl() ? settings.getHttpUrl() : "NOT SET");
         } else {
             text.append(", zone=").append(settings.zoneLabel());
@@ -312,7 +302,7 @@ public final class WorldTimeService {
 
     private ClockSource buildSource() {
         String type = settings.getSource();
-        if (Settings.SOURCE_HTTP.equals(type)) {
+        if (Settings.SOURCE_API.equals(type)) {
             return new AtosClockSource(settings.getHttpUrl(), settings.getConnectTimeoutMillis(),
                     settings.getReadTimeoutMillis(), userAgent);
         }
@@ -434,7 +424,7 @@ public final class WorldTimeService {
             dedicatedLog.info(message);
         }
         if (decision.getMode() == SyncMode.HARD) {
-            String message = String.format(Locale.ROOT, "[ATOSWorldTime] Hard sync: target=%s, error=%+.1fs%s%s",
+            String message = String.format(Locale.ROOT, "[FollowTheClock] Hard sync: target=%s, error=%+.1fs%s%s",
                     snapshot.getTime24h(), decision.getErrorSeconds(), versionText(snapshot),
                     decision.hasPreventedNegativeTime() ? ", non-negative day guard applied" : "");
             logger.warn(message);
@@ -452,7 +442,7 @@ public final class WorldTimeService {
                     decision.getErrorSeconds(), versionText(snapshot),
                     TimeUnit.NANOSECONDS.toMillis(snapshot.getRoundTripNanos()),
                     decision.hasPreventedNegativeTime() ? ", monotonic forward-day guard applied" : "");
-            logger.info("[ATOSWorldTime] {}", message);
+            logger.info("[FollowTheClock] {}", message);
             dedicatedLog.info(message);
             lastSyncSummaryNano = nowNano;
         } else {
@@ -471,7 +461,7 @@ public final class WorldTimeService {
                 decision.getMode(), decision.getErrorSeconds(), decision.getRate(), versionText(snapshot),
                 TimeUnit.NANOSECONDS.toMillis(snapshot.getRoundTripNanos()),
                 snapshot.getDetail() == null ? "" : ", " + snapshot.getDetail());
-        logger.info("[ATOSWorldTime] {}", message);
+        logger.info("[FollowTheClock] {}", message);
         dedicatedLog.info(message);
         lastSyncSummaryNano = nowNano;
     }
@@ -489,7 +479,7 @@ public final class WorldTimeService {
                 + " (" + Texts.minecraftClock(expected) + "), actual=" + actual
                 + " (" + Texts.minecraftClock(actual) + "), delta=" + (actual - expected)
                 + suppressed + "; restoring the clock target.";
-        logger.warn("[ATOSWorldTime] {}", message);
+        logger.warn("[FollowTheClock] {}", message);
         dedicatedLog.warn(message);
         lastExternalTimeLogNano = nowNano;
         suppressedExternalTimeChanges = 0;

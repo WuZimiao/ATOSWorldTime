@@ -14,8 +14,10 @@ public final class Settings {
 
     public static final String SOURCE_NTP = "ntp";
     public static final String SOURCE_SYSTEM = "system";
-    /** ATOS clock API (HTTP JSON). The URL has no default; the server owner fills it in. */
-    public static final String SOURCE_HTTP = "atos";
+    /** HTTP JSON clock API (the ATOS clock API format). The URL has no default; the server owner fills it in. */
+    public static final String SOURCE_API = "api";
+    /** Pre-0.6 name of {@link #SOURCE_API}, still read from old configs and accepted in commands. */
+    public static final String LEGACY_SOURCE_ATOS = "atos";
 
     public static final String DEFAULT_SOURCE = SOURCE_NTP;
     public static final String DEFAULT_NTP_SERVER = "time.apple.com";
@@ -35,7 +37,8 @@ public final class Settings {
 
     public static String normalizeSource(String value) {
         String text = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
-        if (SOURCE_NTP.equals(text) || SOURCE_SYSTEM.equals(text) || SOURCE_HTTP.equals(text)) return text;
+        if (SOURCE_NTP.equals(text) || SOURCE_SYSTEM.equals(text) || SOURCE_API.equals(text)) return text;
+        if (LEGACY_SOURCE_ATOS.equals(text) || "http".equals(text)) return SOURCE_API;
         return null;
     }
 

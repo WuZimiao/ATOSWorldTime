@@ -79,7 +79,7 @@ public final class ModernPlatform implements Platform {
     public CommandOutput runCommand(String command) {
         Capture capture = new Capture();
         CommandSourceStack source = new CommandSourceStack(capture, Vec3.atLowerCornerOf(overworld.getSharedSpawnPos()),
-                Vec2.ZERO, overworld, 4, "ATOSWorldTime", Component.literal("ATOSWorldTime"), server, null);
+                Vec2.ZERO, overworld, 4, "FollowTheClock", Component.literal("FollowTheClock"), server, null);
         int result = server.getCommands().performPrefixedCommand(source, command);
         return new CommandOutput(result, capture.messages);
     }

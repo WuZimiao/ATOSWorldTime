@@ -22,7 +22,8 @@ public final class CommandATOSWorldTime extends CommandBase {
 
     @Override
     public List getCommandAliases() {
-        return Arrays.asList(CommandLogic.ALIAS);
+        List<String> names = CommandLogic.allNames();
+        return names.subList(1, names.size());
     }
 
     @Override

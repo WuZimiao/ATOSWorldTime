@@ -29,27 +29,27 @@ public final class ModConfig {
         boolean hadSource = clock.containsKey("source");
         boolean hadHttpUrl = clock.containsKey("apiUrl");
         // 0.3.x installs had only the HTTP clock; keep them on it until changed.
-        String defaultSource = !hadSource && hadHttpUrl ? Settings.SOURCE_HTTP : Settings.DEFAULT_SOURCE;
+        String defaultSource = !hadSource && hadHttpUrl ? Settings.SOURCE_API : Settings.DEFAULT_SOURCE;
 
         source = configuration.get("clock", "source", defaultSource,
-                "Time source: ntp (an NTP server), system (this server's own clock) or atos (the ATOS clock API, needs apiUrl).\n"
-                        + "In game: /ATOSWorldTime source <ntp|system|atos>");
+                "Time source: ntp (an NTP server), system (this server's own clock) or api (a clock API URL, e.g. the ATOS clock API; needs apiUrl).\n"
+                        + "In game: /ftc source <ntp|system|api>");
         settings.setSource(source.getString());
         ntpServer = configuration.get("clock", "ntpServer", Settings.DEFAULT_NTP_SERVER,
                 "NTP server used when source=ntp, e.g. time.apple.com, time.google.com, pool.ntp.org.\n"
-                        + "In game: /ATOSWorldTime ntp <server>");
+                        + "In game: /ftc source ntp <server>");
         settings.setNtpServer(ntpServer.getString());
         timeZone = configuration.get("clock", "timeZone", "",
                 "Time zone of the world clock, e.g. Asia/Taipei, Asia/Tokyo, UTC+8. Empty = this server's zone.\n"
-                        + "In game: /ATOSWorldTime timezone <zone|default>");
+                        + "In game: /ftc timezone <zone|default>");
         settings.setTimeZone(timeZone.getString());
         apiUrl = configuration.get("clock", "apiUrl", "",
-                "ATOS clock API URL used when source=atos. No default; ask the ATOS operator.\n"
-                        + "In game: /ATOSWorldTime api <url>");
+                "Clock API URL used when source=api (see the docs for the JSON format). No default.\n"
+                        + "In game: /ftc source api <url>");
         settings.setHttpUrl(apiUrl.getString());
 
         interval = configuration.get("clock", "syncIntervalSeconds", 30,
-                "Seconds between clock checks. In game: /ATOSWorldTime interval <seconds>",
+                "Seconds between clock checks. In game: /ftc interval <seconds>",
                 Settings.MIN_INTERVAL_SECONDS, Settings.MAX_INTERVAL_SECONDS);
         settings.setIntervalSeconds(interval.getInt(30));
         settings.setNtpRefreshSeconds(configuration.getInt("ntpRefreshSeconds", "clock", 900, 64, 86400,

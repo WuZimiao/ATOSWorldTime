@@ -110,7 +110,29 @@ public final class ClockSourcesTest {
     }
 
     @Test
-    public void atosApiUrlHasNoDefault() {
+    public void minimalApiResponseOnlyNeedsSeconds() throws IOException {
+        ClockSnapshot snapshot = AtosClockSource.parse("{\"seconds_since_midnight\":45296}", 0L, 0L);
+        assertEquals(45296.0D, snapshot.getSecondsSinceMidnight(), 0.001D);
+        assertEquals("12:34:56", snapshot.getTime24h());
+        assertEquals(0L, snapshot.getClockVersion());
+        assertNull(snapshot.getOffsetSeconds());
+        try {
+            AtosClockSource.parse("{\"time_24h\":\"12:00:00\"}", 0L, 0L);
+            fail("seconds_since_midnight is required");
+        } catch (IOException expected) {
+            assertTrue(expected.getMessage().contains("seconds_since_midnight"));
+        }
+    }
+
+    @Test
+    public void legacyAtosSourceNameMapsToApi() {
+        assertEquals(Settings.SOURCE_API, Settings.normalizeSource("atos"));
+        assertEquals(Settings.SOURCE_API, Settings.normalizeSource("API"));
+        assertNull(Settings.normalizeSource("gps"));
+    }
+
+    @Test
+    public void apiUrlHasNoDefault() {
         Settings settings = new Settings();
         assertFalse(settings.hasHttpUrl());
         settings.setHttpUrl("ftp://example.com/clock");

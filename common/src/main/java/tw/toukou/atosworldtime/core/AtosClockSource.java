@@ -12,7 +12,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
- * ATOS clock API (source = atos): an HTTP JSON clock whose URL the server owner sets (apiUrl).
+ * Clock API (source = api): an HTTP JSON clock in the ATOS clock API format whose URL the server owner sets (apiUrl).
  * There is no built-in URL.
  */
 public final class AtosClockSource implements ClockSource {
@@ -31,13 +31,13 @@ public final class AtosClockSource implements ClockSource {
 
     @Override
     public String describe() {
-        return "ATOS clock API";
+        return "clock API";
     }
 
     @Override
     public ClockSnapshot fetch() throws IOException {
         if (url == null || url.isEmpty()) {
-            throw new IOException("ATOS API URL is not set; use /ATOSWorldTime api <url> or apiUrl in the config");
+            throw new IOException("API URL is not set; use /ftc source api <url> or apiUrl in the config");
         }
         long started = System.nanoTime();
         HttpURLConnection connection = null;
@@ -75,19 +75,21 @@ public final class AtosClockSource implements ClockSource {
             JsonObject object = root.getAsJsonObject();
             int seconds = requiredInt(object, "seconds_since_midnight");
             if (seconds < 0 || seconds >= 86400) throw new IOException("seconds_since_midnight is outside 0..86399");
-            int offset = requiredInt(object, "system_time_offset_seconds");
-            if (offset < -84600 || offset > 84600 || offset % 1800 != 0) {
-                throw new IOException("system_time_offset_seconds is invalid");
+            Integer offset = null;
+            if (object.has("system_time_offset_seconds")) {
+                int value = requiredInt(object, "system_time_offset_seconds");
+                if (value < -86400 || value > 86400) throw new IOException("system_time_offset_seconds is invalid");
+                offset = Integer.valueOf(value);
             }
-            long version = requiredLong(object, "clock_version");
-            if (version < 1) throw new IOException("clock_version must be positive");
-            String time24h = requiredString(object, "time_24h");
-            requiredString(object, "service_date");
-            requiredString(object, "calendar_date");
-            requiredString(object, "database_time_zone");
+            long version = 0L;
+            if (object.has("clock_version")) {
+                version = requiredLong(object, "clock_version");
+                if (version < 0) throw new IOException("clock_version must not be negative");
+            }
+            String time24h = object.has("time_24h") ? requiredString(object, "time_24h") : Texts.clock(seconds);
             long rtt = Math.max(0L, roundTrip);
             double atCompletion = seconds + rtt / 2000000000.0D;
-            return new ClockSnapshot(atCompletion, time24h, completed, rtt, version, Integer.valueOf(offset), null);
+            return new ClockSnapshot(atCompletion, time24h, completed, rtt, version, offset, null);
         } catch (IOException exception) {
             throw exception;
         } catch (RuntimeException exception) {

@@ -19,6 +19,10 @@ final class Texts {
         return String.format(Locale.ROOT, "%s%02d:%02d", sign, absolute / 3600, (absolute % 3600) / 60);
     }
 
+    static String clock(int seconds) {
+        return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, (seconds % 3600) / 60, seconds % 60);
+    }
+
     static String minecraftClock(long worldTime) {
         int seconds = (int) Math.floor(TimeMath.minecraftTimeToSeconds(worldTime));
         return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, (seconds % 3600) / 60, seconds % 60);
